@@ -88,20 +88,22 @@ for (i in names(trich_dataset)) {
   data_summary(trich_dataset[[i]])
 }
 
-## Overall repeat class composition ---
+## Overall repeat class composition ----
 
-# 
+# Combine the 12 genotype datasets into a single data frame while retaining genotype identifiers.
 
 trich_combined <- bind_rows(trich_dataset, .id = "Genotype")
 
-#
+## Absolute frequency of repeat classification categories ----
+
+# Count the number of annotations belonging to each matching class within each genotype.
 
 trich_class <- trich_combined |> 
   group_by(Genotype,matching_class) |> 
 count() |> 
 arrange(Genotype, desc(n)) 
 
-# 
+# Visualise the absolute frequency distribution of repeat classification categories across genotypes.
 
 ggplot(trich_class,
                      aes(x = Genotype, y = n, fill = matching_class)) +
@@ -114,8 +116,9 @@ ggplot(trich_class,
   ) +
   scale_fill_discrete_qualitative(palette = "Harmonic")
 
+## Relative frequency of repeat classification categories ----
 
-#
+# Calculate the relative frequency of each matching class within each genotype.
 
 relative_freq <- trich_combined |> 
   group_by(Genotype, matching_class) |> 
@@ -124,11 +127,13 @@ relative_freq <- trich_combined |>
   mutate(Total_annotations = sum(n)) |> 
   mutate(pct = (n / Total_annotations) * 100)
  
+# Visualise the relative frequency distribution of repeat classification categories across genotypes.
+
 ggplot(relative_freq, aes(
   x = Genotype, y = pct, fill = matching_class)) +
   geom_col() +
   labs(
-    title = "Relative Frequency Distribition of Repeat Classification Categories Across Trichinella Taxa",
+    title = "Relative Frequency Distribution of Repeat Classification Categories Across Trichinella Taxa",
     x = "Genotype",
     y = "Relative Frequency of Repeat Annotations(%)",
     fill = "Repeat Class"
