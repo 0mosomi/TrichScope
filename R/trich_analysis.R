@@ -12,12 +12,14 @@ rm(list = ls())
 
 # Load packages required for data manipulation, visualisation, biological sequence analysis, phylogenetic analysis, and file management.
 
+library(ape)
+library(Biostrings)
+library(colorspace)
+library(fs)
 library(tidyverse)
 conflicted::conflicts_prefer(dplyr::filter())
 library(viridis)
-library(Biostrings)
-library(ape)
-library(fs)
+
 
 
 ## Loading and organising the datasets ----
@@ -86,4 +88,49 @@ for (i in names(trich_dataset)) {
   data_summary(trich_dataset[[i]])
 }
 
+## Overall repeat class composition ---
 
+# 
+
+trich_combined <- bind_rows(trich_dataset, .id = "Genotype")
+
+#
+
+trich_class <- trich_combined |> 
+  group_by(Genotype,matching_class) |> 
+count() |> 
+arrange(Genotype, desc(n)) 
+
+# 
+
+ggplot(trich_class,
+                     aes(x = Genotype, y = n, fill = matching_class)) +
+  geom_col() +
+  labs(
+    title = "Distribution of Repeat Classification Categories Across Trichinella Taxa",
+    x = "Genotype",
+    y = "Number of Repeat Annotations",
+    fill = "Repeat Class"
+  ) +
+  scale_fill_discrete_qualitative(palette = "Harmonic")
+
+
+#
+
+relative_freq <- trich_combined |> 
+  group_by(Genotype, matching_class) |> 
+  count() |> 
+  group_by(Genotype) |> 
+  mutate(Total_annotations = sum(n)) |> 
+  mutate(pct = (n / Total_annotations) * 100)
+ 
+ggplot(relative_freq, aes(
+  x = Genotype, y = pct, fill = matching_class)) +
+  geom_col() +
+  labs(
+    title = "Relative Frequency Distribition of Repeat Classification Categories Across Trichinella Taxa",
+    x = "Genotype",
+    y = "Relative Frequency of Repeat Annotations(%)",
+    fill = "Repeat Class"
+  ) +
+  scale_fill_discrete_qualitative(palette = "Harmonic")
